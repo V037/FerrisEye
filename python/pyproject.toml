@@ -1,0 +1,27 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "ferriseye"
+description = "Fast template matching (find an image inside another image or on screen), written in Rust. Optional Windows screen capture and OCR."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT OR Apache-2.0"
+keywords = ["template-matching", "image-recognition", "screen", "ocr", "automation"]
+classifiers = [
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Topic :: Scientific/Engineering :: Image Recognition",
+]
+dynamic = ["version"]
+
+[project.urls]
+Repository = "https://github.com/V037/FerrisEye"
+
+[tool.maturin]
+module-name = "ferriseye"
+features = ["pyo3/extension-module"]

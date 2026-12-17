@@ -1,0 +1,7 @@
+/target
+/.venv
+*.pyd
+__pycache__/
+/dist
+/python/dist
+/python/README.md
