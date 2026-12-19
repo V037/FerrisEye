@@ -121,8 +121,12 @@ struct Pattern {
     stride: usize,
     /// Keeps the image bytes that fall under the zero padding of the last chunk out of
     /// the window sums.
+    // Only the x86-64 SIMD kernels read this.
+    #[cfg_attr(not(target_arch = "x86_64"), allow(dead_code))]
     tail_mask: [u8; 16],
     /// Rows after which the 32-bit SIMD accumulators are flushed to 64 bits.
+    // Only the x86-64 SIMD kernels read this.
+    #[cfg_attr(not(target_arch = "x86_64"), allow(dead_code))]
     flush_rows: usize,
     count: i64,
     sum: i64,
