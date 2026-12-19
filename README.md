@@ -40,7 +40,7 @@ Download the wheel for your platform from the
 [Releases page](https://github.com/V037/FerrisEye/releases) and install it:
 
 ```powershell
-pip install ferriseye-0.1.0-cp310-abi3-win_amd64.whl
+pip install ferriseye-0.2.0-cp310-abi3-win_amd64.whl
 ```
 
 ```python
