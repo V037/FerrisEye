@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- New built-in search engine replaces `corrmatch`. Searches where the template is not in
+  the image are no longer 5–25× slower than successful ones (3840×2160 screenshot, all
+  cores: 140–500 ms -> 12–30 ms), and more real-screenshot targets are found (81–98 % ->
+  95–100 %). The haystack pyramid is built once per search; the coarsest level is searched
+  with the template and a half-block-shifted copy, and up to ~1000 peaks are refined.
+- `FindOptions::fast` now skips the shifted coarse pattern (it used to skip the one-pixel
+  alignment retries, which no longer exist).
+
 ## [0.1.0] - 2026-12-17
 
 First release, extracted from the image-clicking engine of RustyClicker and reworked as a

@@ -31,7 +31,6 @@ capture = ["dep:windows"]
 ocr = ["capture", "windows?/Media_Ocr", "windows?/Graphics_Imaging", "windows?/Storage_Streams", "windows?/Foundation", "windows?/Foundation_Collections", "windows?/Globalization"]
 
 [dependencies]
-corrmatch = { version = "0.2.5", features = ["rayon", "simd"] }
 image = { version = "0.25.10", default-features = false, features = ["bmp", "jpeg", "png"] }
 rayon = "1.12.0"
 

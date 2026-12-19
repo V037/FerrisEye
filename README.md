@@ -125,57 +125,60 @@ fe_template_free(t);
 1. **Grayscale.** Color is dropped (BT.601 luma), which cuts the work by 3×.
 2. **ZNCC score.** Each candidate position is scored with *zero-mean normalized
    cross-correlation*: 1.0 means identical, and it ignores uniform brightness/contrast changes.
-3. **Image pyramid.** Both images are shrunk 2×, 4×, 8×. The search runs on the tiny version
-   first and only refines the best few spots at full size. That's most of the speed: a
+3. **Image pyramid.** Both images are shrunk 2×, 4×, 8×. The tiny version is searched
+   everywhere, then the best ~1000 distinct spots are refined level by level, with small
+   local searches, to an exact full-size score. That's most of the speed: a
    full-resolution brute-force search is 10–100× slower.
-4. **SIMD + multithreading.** The heavy loops use CPU vector instructions and all cores (Rayon).
-5. **Alignment retry.** Shrinking averages 2×2 pixel blocks, so a target at an odd x/y lines
-   up differently with the blocks than the template does and can slip through. If the first
-   pass has no near-perfect hit, FerrisEye retries with the template shifted by one pixel.
-   This raised the hit rate on real screenshots from 65–96 % to 93–98 % (table below).
-   `fast=True` skips it.
+4. **Alignment.** Shrinking averages blocks of pixels, so a target that is not aligned with
+   the blocks looks a little different from the shrunken template. The tiny version is
+   also searched with the template shifted by half a block, which halves the worst
+   misalignment. `fast=True` skips that second pattern (about 2× less coarse work).
+5. **SIMD + multithreading.** The heavy loops use SSE2 vector instructions (eight positions
+   at a time) and all cores (Rayon). A search costs the same whether or not the template
+   is there.
 
-The pyramid search engine itself is the excellent [`corrmatch`](https://github.com/VitalyVorobyev/corrmatch-rs)
-crate by Vitaly Vorobyev (MIT/Apache-2.0). FerrisEye adds pyramid-depth selection, the
-alignment retry, multi-match, image/format handling, Windows capture and OCR, and the
-Python and C bindings.
+FerrisEye started on the [`corrmatch`](https://github.com/VitalyVorobyev/corrmatch-rs)
+crate by Vitaly Vorobyev (MIT/Apache-2.0); the current search engine is its own, written
+to make "not on screen" searches as fast as successful ones.
 
 ## Benchmarks
 
 Measured on an Intel Xeon E5-2680 v4 (14 cores / 28 threads, 2016), Windows 11, release build.
 Newer CPUs will be faster. Run the examples to measure your own machine.
 
-**Real screenshot, 1920×1080** is the number that matters. 60 random patches per size, all cores
-(`cargo run --release --example accuracy -- your_screenshot.png`):
+**Real screenshot, 3840×2160** is the number that matters. 60 random patches per size, all cores
+(`cargo run --release --example accuracy -- your_screenshot.png`). A hit is the right spot
+(±1 px) or an identical-looking one elsewhere:
 
 | template size | found (default) | time if found | found (`fast`) | time if absent (default / fast) |
 | --- | ---: | ---: | ---: | ---: |
-| 16 px | 96 % | 28 ms | 65 % | 61 / 14 ms |
-| 24 px | 93 % | 23 ms | 80 % | 74 / 20 ms |
-| 32 px | 95 % | 11 ms | 78 % | 84 / 7 ms |
-| 48 px | 98 % | 12 ms | 91 % | 134 / 8 ms |
-| 64 px | 96 % | 9 ms | 80 % | 39 / 6 ms |
-| 96 px | 98 % | 14 ms | 96 % | 64 / 9 ms |
+| 16 px | 100 % | 30 ms | 98 % | 27 / 19 ms |
+| 24 px | 100 % | 30 ms | 98 % | 31 / 23 ms |
+| 32 px | 95 % | 18 ms | 100 % | 19 / 15 ms |
+| 48 px | 100 % | 19 ms | 100 % | 19 / 15 ms |
+| 64 px | 100 % | 18 ms | 100 % | 18 / 16 ms |
+| 96 px | 100 % | 14 ms | 100 % | 14 / 13 ms |
+
+The previous engine (0.1.0) found 81–98 % of the same patches and took 140–500 ms when
+the template was absent.
 
 Takeaways:
 
-- **Bigger templates (≥ 48 px) are faster and more reliable.** Crop your template generously.
-- Default mode costs extra only when the target is **not** found. In a tight polling loop
-  ("wait until the button appears") where misses dominate, consider `fast=True`.
-- Even in default mode ~2–7 % of random crops are missed. Templates with strong, distinctive
-  features do better than small patches of text or noise.
+- **Absent costs the same as present**, so polling loops ("wait until the button appears")
+  are cheap. `fast=True` saves a further ~20 %.
+- **Bigger templates are more reliable.** Crop your template generously; templates with
+  strong, distinctive features do better than small patches of text, which repeat on screen.
 
 **Worst case: pure random noise**, 1920×1080 frame, 64×64 template
 (`cargo run --release --example bench`). Noise has no smooth areas, which is the hardest
-input for a pyramid search. Here `fast` mode actually *misses* the template, and the default
-mode needs the alignment retry to find it:
+input for a pyramid search:
 
-| threads | present | absent | present, `fast` (missed!) | absent, `fast` |
+| threads | present | absent | present, `fast` | absent, `fast` |
 | --- | ---: | ---: | ---: | ---: |
-| 1 | 86 ms | 220 ms | 20 ms | 20 ms |
-| 4 | 32 ms | 69 ms | 8 ms | 8 ms |
-| 8 | 23 ms | 45 ms | 6 ms | 7 ms |
-| all (28) | 19 ms | 41 ms | 7 ms | 7 ms |
+| 1 | 59 ms | 64 ms | 64 ms | 64 ms |
+| 4 | 23 ms | 20 ms | 18 ms | 19 ms |
+| 8 | 16 ms | 15 ms | 12 ms | 12 ms |
+| all (28) | 14 ms | 14 ms | 12 ms | 12 ms |
 
 **Screen capture** (Windows, DXGI): ~12 ms per 3840×2160 frame in Rust (grayscale). Smaller screens
 are proportionally faster.

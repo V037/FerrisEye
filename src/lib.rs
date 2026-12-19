@@ -28,6 +28,7 @@
 mod error;
 pub mod pixels;
 mod pool;
+mod search;
 mod template;
 pub mod text;
 
