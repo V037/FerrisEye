@@ -1,5 +1,11 @@
 # FerrisEye 🦀👁️
 
+[![crates.io](https://img.shields.io/crates/v/ferriseye.svg)](https://crates.io/crates/ferriseye)
+[![docs.rs](https://docs.rs/ferriseye/badge.svg)](https://docs.rs/ferriseye)
+[![PyPI](https://img.shields.io/pypi/v/ferriseye.svg)](https://pypi.org/project/ferriseye/)
+[![CI](https://github.com/V037/FerrisEye/actions/workflows/ci.yml/badge.svg)](https://github.com/V037/FerrisEye/actions/workflows/ci.yml)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](LICENSE-MIT)
+
 **Find an image inside another image, fast.** FerrisEye is a lightweight template-matching
 library written in Rust — designed as a small, fast substitute for OpenCV's
 `matchTemplate(TM_CCOEFF_NORMED)` when all you need is finding a known template in a
@@ -45,11 +51,12 @@ screenshots, checking whether a logo appears in a frame.
 
 ### Python
 
-Download the wheel for your platform from the
-[Releases page](https://github.com/V037/FerrisEye/releases) and install it:
+Install from [PyPI](https://pypi.org/project/ferriseye/) (pre-built wheels for Windows and
+Linux x86-64; macOS ARM wheels are also on the
+[Releases page](https://github.com/V037/FerrisEye/releases)):
 
 ```powershell
-pip install ferriseye-0.2.1-cp310-abi3-win_amd64.whl
+pip install ferriseye
 ```
 
 ```python
@@ -90,9 +97,17 @@ The GIL is released while Rust works, so other Python threads keep running.
 
 ### Rust
 
+Install from [crates.io](https://crates.io/crates/ferriseye) ([API docs on docs.rs](https://docs.rs/ferriseye)):
+
+```powershell
+cargo add ferriseye
+```
+
+Or in `Cargo.toml`:
+
 ```toml
 [dependencies]
-ferriseye = { git = "https://github.com/V037/FerrisEye" }
+ferriseye = "0.2.1"
 ```
 
 ```rust
