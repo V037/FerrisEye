@@ -5,6 +5,11 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      publish_pypi:
+        description: "Publish built wheels to PyPI (Trusted Publishing)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -83,3 +88,19 @@ jobs:
         with:
           files: artifacts/*
           generate_release_notes: true
+
+  pypi:
+    needs: [wheels]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.publish_pypi)
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wheel-*
+          path: dist
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
