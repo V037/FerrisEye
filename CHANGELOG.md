@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.2] - 2026-12-22
+
+### Changed
+
+- Updated `README.md` with crates.io, docs.rs, PyPI, CI, and license badges plus
+  `cargo add ferriseye` / `pip install ferriseye` install instructions.
+- Automated PyPI wheel publishing via Trusted Publishing in `release.yml` (temporarily
+  Windows + Linux x86-64; macOS ARM wheels can still be built from source or grabbed from
+  previous releases).
+
 ## [0.2.1] - 2026-12-22
 
 ### Changed

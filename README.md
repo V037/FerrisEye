@@ -107,7 +107,7 @@ Or in `Cargo.toml`:
 
 ```toml
 [dependencies]
-ferriseye = "0.2.1"
+ferriseye = "0.2.2"
 ```
 
 ```rust
