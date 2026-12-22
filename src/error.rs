@@ -19,8 +19,6 @@ pub enum Error {
     InvalidRegion,
     /// An image file could not be opened or decoded.
     ImageLoad(String),
-    /// The matching engine reported an error.
-    Matcher(String),
     /// A worker thread pool could not be created.
     ThreadPool(String),
     /// Screen capture failed (Windows only).
@@ -42,7 +40,6 @@ impl Display for Error {
             Self::TooLarge => f.write_str("image dimensions are too large"),
             Self::InvalidRegion => f.write_str("region is empty or outside the image"),
             Self::ImageLoad(e) => write!(f, "could not load image: {e}"),
-            Self::Matcher(e) => write!(f, "matching failed: {e}"),
             Self::ThreadPool(e) => write!(f, "could not create worker threads: {e}"),
             Self::Capture(e) => write!(f, "screen capture failed: {e}"),
             Self::Ocr(e) => write!(f, "text recognition failed: {e}"),

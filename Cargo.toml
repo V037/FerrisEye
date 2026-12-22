@@ -3,7 +3,7 @@ members = [".", "python", "ffi"]
 resolver = "3"
 
 [workspace.package]
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT OR Apache-2.0"
@@ -22,6 +22,12 @@ authors.workspace = true
 readme = "README.md"
 keywords = ["template-matching", "image", "computer-vision", "screen-capture", "ocr"]
 categories = ["computer-vision", "multimedia::images"]
+
+[package.metadata.docs.rs]
+all-features = true
+default-target = "x86_64-pc-windows-msvc"
+targets = ["x86_64-pc-windows-msvc", "x86_64-unknown-linux-gnu"]
+rustc-args = ["--cfg", "docsrs"]
 
 [features]
 default = ["capture", "ocr"]

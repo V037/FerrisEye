@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.2.1] - 2026-12-22
+
+### Changed
+
+- Added OpenCV 5.1.0 (`TM_CCOEFF_NORMED`) comparison benchmarks, charts, and a synthetic
+  UI detection demo to `README.md`, and clarified SSE2 vs scalar fallback behavior.
+- Added `[package.metadata.docs.rs]` so `docs.rs` documents the Windows-only `capture`
+  and `ocr` modules.
+- Fast path in `to_gray()` when input is already `DynamicImage::ImageLuma8`.
+- Tightened `SAFETY:` comment bounds in `row_dots` and added explicit null/pitch checks
+  before reading DXGI mapped frames.
+- Removed the unused `Error::Matcher` variant left over from `corrmatch`.
+
+### Fixed
+
+- Checked `width * height` (and `* 4`) multiplication in the C API (`ferriseye-ffi`) to
+  prevent integer overflow on huge dimensions.
+
 ## [0.2.0] - 2026-12-19
 
 ### Changed

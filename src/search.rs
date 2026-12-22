@@ -408,9 +408,11 @@ fn row_dots(p: &Pattern, image: &Plane, y: usize, out: &mut [i32]) {
     for (group, chunk) in out.chunks_mut(8).enumerate() {
         let x = group * 8;
         let mut lanes = [0i32; 8];
-        // SAFETY: SSE2 is part of the x86_64 baseline. The furthest read starts at
-        // `x + 2 * pairs - 1 <= x + p.width` and is 8 bytes long; with `x < image.width -
-        // p.width + 8` that ends before `image.width + ROW_PAD`, inside the padded row.
+        // SAFETY: SSE2 is part of the x86_64 baseline. `out.len() == image.width -
+        // p.width + 1`, so `x <= image.width - p.width`. For every `pair < pairs` we have
+        // `2 * pair + 1 <= 2 * pairs - 1 <= p.width`, so the furthest 8-byte read starts at
+        // or before `x + p.width <= image.width` and ends at or before
+        // `image.width + 8 <= image.width + ROW_PAD`, inside the padded row.
         // `p.pairs` holds `pairs` entries per row. Each lane sums at most
         // `ROW_DOT_MAX_PIXELS` products of 255 * 255, which fits in i32.
         unsafe {

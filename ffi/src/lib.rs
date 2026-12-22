@@ -62,6 +62,14 @@ unsafe fn path<'a>(p: *const c_char) -> Result<&'a str, String> {
         .map_err(|_| "path is not valid UTF-8".into())
 }
 
+fn buffer_len(width: u32, height: u32, channels: usize) -> Result<usize, String> {
+    (width as usize)
+        .checked_mul(height as usize)
+        .and_then(|n| n.checked_mul(channels))
+        .filter(|&bytes| bytes <= isize::MAX as usize)
+        .ok_or_else(|| "image dimensions are too large".into())
+}
+
 unsafe fn pixels<'a>(data: *const u8, len: usize) -> Result<&'a [u8], String> {
     if data.is_null() {
         return Err("pixel pointer is NULL".into());
@@ -116,7 +124,7 @@ pub unsafe extern "C" fn fe_template_from_gray(
     height: u32,
 ) -> *mut FeTemplate {
     guard(std::ptr::null_mut(), || {
-        let len = width as usize * height as usize;
+        let len = buffer_len(width, height, 1)?;
         boxed(Template::from_gray(
             unsafe { pixels(data, len) }?.to_vec(),
             width,
@@ -132,7 +140,7 @@ pub unsafe extern "C" fn fe_template_from_rgba(
     height: u32,
 ) -> *mut FeTemplate {
     guard(std::ptr::null_mut(), || {
-        let len = width as usize * height as usize * 4;
+        let len = buffer_len(width, height, 4)?;
         boxed(Template::from_rgba(
             unsafe { pixels(data, len) }?,
             width,
@@ -170,7 +178,8 @@ pub unsafe extern "C" fn fe_find_in_gray(
 ) -> i32 {
     guard(-1, || {
         let t = unsafe { template.as_ref() }.ok_or("template is NULL")?;
-        let haystack = unsafe { pixels(data, width as usize * height as usize) }?;
+        let len = buffer_len(width, height, 1)?;
+        let haystack = unsafe { pixels(data, len) }?;
         found(
             t.0.find(haystack, width, height, &opts(confidence, threads)),
             out,

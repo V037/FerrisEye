@@ -97,6 +97,9 @@ pub fn bgra_to_gray(bgra: &[u8], width: u32, height: u32) -> Result<Vec<u8>> {
 
 /// Converts any decoded image to grayscale with the same weights as the rest of FerrisEye.
 pub fn to_gray(image: &image::DynamicImage) -> image::GrayImage {
+    if let image::DynamicImage::ImageLuma8(gray) = image {
+        return gray.clone();
+    }
     let rgb = image.to_rgb8();
     let (width, height) = rgb.dimensions();
     let gray = rgb

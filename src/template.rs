@@ -52,8 +52,9 @@ pub struct FindOptions {
     /// Worker threads. `0` (default) uses every core.
     pub threads: usize,
     /// Search the shrunken image only with the unshifted template (see
-    /// [`Template::find`]). About 2× faster, but misses more targets that sit at odd
-    /// pixel positions. Default `false`.
+    /// [`Template::find`]). About 2× less coarse work (typically ~15–25 % faster
+    /// end-to-end), but misses more targets that sit at odd pixel positions.
+    /// Default `false`.
     pub fast: bool,
 }
 

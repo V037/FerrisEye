@@ -197,22 +197,32 @@ impl DxgiCapture {
                 .map_err(err)?;
             let width = self.width as usize;
             let height = self.height as usize;
+            let row_bytes = width * 4;
             let pitch = mapped.RowPitch as usize;
             let src = mapped.pData as *const u8;
+            if src.is_null() || pitch < row_bytes {
+                self.context.Unmap(&staging, 0);
+                return Err(err(format!(
+                    "unexpected DXGI mapped buffer (null={}, pitch={pitch}, need>={row_bytes})",
+                    src.is_null()
+                )));
+            }
+            // SAFETY: `Map` succeeded, `src` is non-null, and `pitch >= width * 4` so
+            // every row `y` in `0..height` exposes at least `width * 4` readable bytes.
             match format {
                 PixelFormat::Bgra => {
-                    out.resize(width * height * 4, 0);
-                    for (y, dst) in out.chunks_exact_mut(width * 4).enumerate() {
+                    out.resize(row_bytes * height, 0);
+                    for (y, dst) in out.chunks_exact_mut(row_bytes).enumerate() {
                         dst.copy_from_slice(std::slice::from_raw_parts(
                             src.add(y * pitch),
-                            width * 4,
+                            row_bytes,
                         ));
                     }
                 }
                 PixelFormat::Gray => {
                     out.resize(width * height, 0);
                     for (y, dst) in out.chunks_exact_mut(width).enumerate() {
-                        let row = std::slice::from_raw_parts(src.add(y * pitch), width * 4);
+                        let row = std::slice::from_raw_parts(src.add(y * pitch), row_bytes);
                         for (p, o) in row.as_chunks::<4>().0.iter().zip(dst) {
                             *o = rgb_pixel_to_gray(p[2], p[1], p[0]);
                         }
